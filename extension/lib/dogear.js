@@ -70,12 +70,31 @@ globalThis.Dogear = (() => {
           : options.headers,
       });
     } catch (cause) {
+      // A blocked fetch and a dead server look identical from here, so ask
+      // Firefox which it was. Telling someone to check their server when
+      // the real problem is a missing permission sends them hunting in
+      // entirely the wrong place.
+      const allowed = await hasServerPermission(serverUrl);
+
+      // Firefox reports what actually went wrong here — HTTPS-Only Mode
+      // upgrading the request, DNS failure, connection refused. Hiding it
+      // behind a generic message costs far more time than it saves.
+      const detail = cause?.message ? ` (${cause.message})` : "";
+
       const error = new Error(
-        "Could not reach the server. Check that it is running and that " +
-          "the address in settings is correct."
+        allowed
+          ? `Could not reach ${serverUrl}${detail}. If Firefox is set to ` +
+            "HTTPS-Only Mode it will refuse a plain http:// address — add " +
+            "an exception for this server, or turn it off."
+          : `Firefox has not granted this extension access to ${serverUrl}. ` +
+            "Open settings and press “Grant access”."
       );
-      error.code = "unreachable";
+
+      error.code = allowed ? "unreachable" : "no-permission";
       error.cause = cause;
+
+      console.warn("Dogear: request to", serverUrl + path, "failed —", cause);
+
       throw error;
     }
 

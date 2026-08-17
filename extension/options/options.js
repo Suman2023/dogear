@@ -21,6 +21,75 @@ function setStatus(node, message, kind = "") {
   node.className = `status${kind ? ` is-${kind}` : ""}`;
 }
 
+const grantButton = document.getElementById("grant");
+const permissionStatus = document.getElementById("permission-status");
+
+/* Show whether Firefox has actually granted access to the configured
+ * address. Without this the only symptom is a failed save, which reads
+ * like the server is down. */
+async function refreshPermissionState() {
+  const serverUrl = Dogear.normaliseServerUrl(serverInput.value);
+
+  if (!serverUrl) {
+    permissionStatus.textContent = "";
+    grantButton.hidden = true;
+    return false;
+  }
+
+  let allowed = false;
+
+  try {
+    allowed = await Dogear.hasServerPermission(serverUrl);
+  } catch {
+    /* treated as not granted */
+  }
+
+  grantButton.hidden = allowed;
+
+  if (allowed) {
+    setStatus(permissionStatus, `Firefox allows access to ${serverUrl}`, "success");
+  } else {
+    setStatus(
+      permissionStatus,
+      `Firefox has not granted access to ${serverUrl} yet.`,
+      "error"
+    );
+  }
+
+  return allowed;
+}
+
+/* Must be the first thing a tap handler does — the user-gesture that
+ * permits the prompt does not survive an await. */
+grantButton.addEventListener("click", async () => {
+  const serverUrl = Dogear.normaliseServerUrl(serverInput.value);
+
+  if (!serverUrl) return;
+
+  try {
+    const granted = await api.permissions.request({
+      origins: [Dogear.originPattern(serverUrl)],
+    });
+
+    if (!granted) {
+      setStatus(permissionStatus, "Firefox declined the request.", "error");
+    }
+  } catch (error) {
+    // Some Firefox for Android builds do not implement the prompt.
+    setStatus(
+      permissionStatus,
+      "This Firefox could not show the permission prompt. Grant it by hand: " +
+        "about:addons → Dogear → Permissions.",
+      "error"
+    );
+    return;
+  }
+
+  await refreshPermissionState();
+});
+
+serverInput.addEventListener("change", refreshPermissionState);
+
 async function load() {
   const settings = await Dogear.getSettings();
 
@@ -36,6 +105,7 @@ async function load() {
   }
 
   countBookmarks();
+  refreshPermissionState();
 }
 
 async function countBookmarks() {
@@ -48,7 +118,12 @@ async function countBookmarks() {
       pushSummary.textContent =
         `${response.result.count} bookmarks in Firefox.` +
         (last ? ` ${last}` : "");
+      return;
     }
+
+    // Nothing to push on Android, where add-ons get no bookmarks API.
+    pushSummary.textContent = response?.error || "";
+    pushButton.disabled = true;
   } catch {
     pushSummary.textContent = "";
   }
@@ -109,6 +184,8 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     setStatus(serverStatus, error.message, "error");
   }
+
+  refreshPermissionState();
 });
 
 testButton.addEventListener("click", async () => {

@@ -425,7 +425,12 @@ async function folderTagFor(parentId) {
   }
 }
 
-api.bookmarks.onCreated.addListener(async (id, node) => {
+/* Firefox for Android grants no bookmarks API — the permission is dropped
+ * from the manifest silently, leaving api.bookmarks undefined. Reaching
+ * through it here would throw while the script is still loading and take
+ * every listener below with it, including the message handler the popup
+ * talks to. */
+api.bookmarks?.onCreated.addListener(async (id, node) => {
   const settings = await Dogear.getSettings();
 
   if (!settings.autoSync || !settings.serverUrl) return;
@@ -457,7 +462,7 @@ api.bookmarks.onCreated.addListener(async (id, node) => {
   }
 });
 
-api.bookmarks.onRemoved.addListener(async (id, info) => {
+api.bookmarks?.onRemoved.addListener(async (id, info) => {
   const settings = await Dogear.getSettings();
 
   if (!settings.syncDeletes || !settings.serverUrl) return;
@@ -508,7 +513,20 @@ function flattenTree(nodes, trail = [], collected = []) {
   return collected;
 }
 
+/* Reading the tree is desktop-only. Saying why beats letting the popup
+ * report "api.bookmarks is undefined". */
+function requireBookmarks() {
+  if (api.bookmarks) return;
+
+  throw new Error(
+    "Firefox for Android does not give add-ons access to its bookmarks, " +
+      "so they cannot be pushed from this device."
+  );
+}
+
 async function pushAllBookmarks(onProgress) {
+  requireBookmarks();
+
   const tree = await api.bookmarks.getTree();
   const items = flattenTree(tree);
 
@@ -570,6 +588,8 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     },
 
     async countBookmarks() {
+      requireBookmarks();
+
       const tree = await api.bookmarks.getTree();
 
       return { count: flattenTree(tree).length };

@@ -15,6 +15,10 @@ dist/
 *.zip
 *.xpi
 
+# Personal deployment bits: my own paths, hostnames and tunnel IDs
+scripts/run_dogear.sh
+scripts/dogear-config.yml
+
 # Editors and desktops
 .vscode/
 .idea/

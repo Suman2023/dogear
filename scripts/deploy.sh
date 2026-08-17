@@ -9,7 +9,7 @@
 #
 # Options
 #   --path DIR      where to put it        (default /home/<user>/Projects/dogear)
-#   --port N        port for the service   (default 8000)
+#   --port N        port for the service   (default 8010)
 #   --install       run scripts/install.sh on the remote afterwards
 #   --with-data     also copy your bookmarks database and cached previews
 #   --restart       just restart the remote service and exit
@@ -25,7 +25,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 TARGET=""
 REMOTE_PATH=""
-PORT=8000
+PORT=8010
 INSTALL=0
 WITH_DATA=0
 RESTART_ONLY=0
