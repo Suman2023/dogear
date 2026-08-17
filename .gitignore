@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Your bookmarks: the database and every cached preview image. Never
+# commit these — they are personal data, and they grow without bound.
+server/data/
+
+# Build output
+dist/
+*.zip
+*.xpi
+
+# Editors and desktops
+.vscode/
+.idea/
+*.swp
+.DS_Store

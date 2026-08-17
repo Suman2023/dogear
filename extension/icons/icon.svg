@@ -1,0 +1,11 @@
+<!-- Vector twin of the generated PNGs. The geometry is copied from
+     scripts/make-icons.py so the popup logo and the toolbar icon are the
+     same mark at any size. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"
+  aria-label="Dogear">
+  <rect width="64" height="64" rx="14.08" fill="#b4530a"/>
+  <path d="M15.36 10.88H35.2L48.64 24.32V53.12H15.36Z" fill="#fdf0e3"/>
+  <path d="M35.2 10.88 48.64 24.32H35.2Z" fill="#e8bb8c"/>
+  <path d="M21.76 31.36H42.24M21.76 41.6H33.28" stroke="#8a3c06"
+    stroke-width="6.4"/>
+</svg>

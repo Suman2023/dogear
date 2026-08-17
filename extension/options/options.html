@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dogear — Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <img class="mark" src="../icons/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>Dogear</h1>
+        <p>Save pages to a bookmark server you run yourself.</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Server</h2>
+
+      <form id="server-form">
+        <label class="field">
+          <span>Server address</span>
+          <input id="server-url" type="text" inputmode="url"
+            autocomplete="off" spellcheck="false"
+            placeholder="http://192.168.1.20:8000" required>
+        </label>
+
+        <p class="hint">
+          The address where your Dogear server is running. On the same
+          machine that is <code>http://127.0.0.1:8000</code>; on your home
+          network it looks like <code>http://192.168.1.20:8000</code>.
+          Firefox will ask permission to talk to it.
+        </p>
+
+        <div class="row">
+          <button class="primary" type="submit">Save and connect</button>
+          <button class="quiet" id="test" type="button">Test connection</button>
+        </div>
+
+        <p class="status" id="server-status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Saving</h2>
+
+      <label class="field">
+        <span>Tags added to everything you save</span>
+        <input id="default-tags" type="text" placeholder="reading, inbox">
+      </label>
+      <p class="hint">Comma separated. Leave empty for none.</p>
+
+      <label class="toggle">
+        <input id="close-after-save" type="checkbox">
+        <span>
+          <b>Close the popup after saving</b>
+          <small>Uncheck if you like to keep editing tags afterwards.</small>
+        </span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Firefox bookmark sync</h2>
+
+      <label class="toggle">
+        <input id="auto-sync" type="checkbox">
+        <span>
+          <b>Send new Firefox bookmarks to the server automatically</b>
+          <small>Whenever you star a page in Firefox it also lands in
+            Dogear, tagged with the folder you filed it under.</small>
+        </span>
+      </label>
+
+      <label class="toggle">
+        <input id="sync-deletes" type="checkbox">
+        <span>
+          <b>Also remove them when deleted in Firefox</b>
+          <small>Off by default, so your server keeps its own copy even if
+            you tidy up Firefox.</small>
+        </span>
+      </label>
+
+      <div class="push-block">
+        <div>
+          <b>Push everything you have now</b>
+          <p class="hint" id="push-summary">Counting your bookmarks…</p>
+        </div>
+        <button class="quiet" id="push-all" type="button">
+          Push all bookmarks
+        </button>
+      </div>
+
+      <div class="progress" id="push-progress" hidden>
+        <div class="progress-track"><div class="progress-fill" id="push-fill"></div></div>
+        <p class="status" id="push-status"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Shortcuts</h2>
+      <ul class="shortcuts">
+        <li><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> — open Dogear</li>
+        <li><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> — save instantly</li>
+        <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — save from inside the popup</li>
+      </ul>
+      <p class="hint">
+        Change these at <code>about:addons</code> → the gear icon →
+        Manage Extension Shortcuts.
+      </p>
+    </section>
+  </main>
+
+  <script src="../lib/dogear.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

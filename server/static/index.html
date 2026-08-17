@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14141a" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Dogear — your personal bookmark library.">
+  <title>Dogear</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to bookmarks</a>
+
+  <div class="layout">
+    <!-- ---------------------------------------------------------------- -->
+    <!-- Sidebar                                                          -->
+    <!-- ---------------------------------------------------------------- -->
+    <aside class="sidebar" id="sidebar" aria-label="Filters">
+      <div class="sidebar-head">
+        <div class="brand">
+          <img class="brand-mark" src="/static/icon.svg" alt=""
+            width="22" height="22">
+          <span class="brand-name">dogear</span>
+        </div>
+
+        <button class="icon-button sidebar-close" id="sidebar-close"
+          type="button" aria-label="Close filters">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-section" aria-label="Views">
+        <button class="nav-item is-active" data-view="active">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>All bookmarks</span>
+          <span class="nav-count" data-count="total"></span>
+        </button>
+
+        <button class="nav-item" data-view="favorites">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5.1 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8L12 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>Favorites</span>
+          <span class="nav-count" data-count="favorites"></span>
+        </button>
+
+        <button class="nav-item" data-view="unread">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Unvisited</span>
+          <span class="nav-count" data-count="unread"></span>
+        </button>
+
+        <button class="nav-item" data-view="untagged">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>
+          <span>Untagged</span>
+          <span class="nav-count" data-count="untagged"></span>
+        </button>
+
+        <button class="nav-item" data-view="broken">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Broken links</span>
+          <span class="nav-count" data-count="broken"></span>
+        </button>
+
+        <button class="nav-item" data-view="archived">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3H3zM5 10h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 14h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Archive</span>
+          <span class="nav-count" data-count="archived"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-block" id="tag-block">
+        <div class="sidebar-heading">
+          <span>Tags</span>
+          <button class="text-button" id="manage-tags" type="button">Manage</button>
+        </div>
+        <div class="tag-cloud" id="tag-cloud"></div>
+      </div>
+
+      <div class="sidebar-block" id="domain-block">
+        <div class="sidebar-heading"><span>Sites</span></div>
+        <div class="domain-list" id="domain-list"></div>
+      </div>
+
+      <div class="sidebar-foot">
+        <button class="ghost-button" id="open-stats" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Statistics
+        </button>
+        <button class="ghost-button" id="open-appearance" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+          Appearance
+        </button>
+        <button class="ghost-button" id="open-transfer" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Import &amp; export
+        </button>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- Main                                                             -->
+    <!-- ---------------------------------------------------------------- -->
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menu-button" type="button"
+          aria-label="Open filters">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m21 21-4.3-4.3m1.3-5.2a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"
+              fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round"/>
+          </svg>
+          <input id="search" type="search" placeholder="Search bookmarks"
+            autocomplete="off" spellcheck="false" aria-label="Search bookmarks">
+          <button class="clear-search" id="clear-search" type="button"
+            aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <kbd class="search-hint">/</kbd>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-button" id="theme-toggle" type="button"
+            aria-label="Switch theme" title="Switch theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"
+                stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+                stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="primary-button" id="add-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>Add</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="results">
+        <div class="toolbar">
+          <div class="toolbar-info">
+            <h1 id="view-title">All bookmarks</h1>
+            <p id="result-summary">Loading…</p>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="chip-filters" id="active-filters"></div>
+
+            <label class="select-wrap">
+              <span class="sr-only">Sort by</span>
+              <select id="sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="title">Title A–Z</option>
+                <option value="domain">Site A–Z</option>
+                <option value="visits">Most visited</option>
+                <option value="updated">Recently updated</option>
+              </select>
+            </label>
+
+            <div class="view-switch" role="group" aria-label="Layout">
+              <button class="is-active" data-layout="grid" type="button"
+                aria-label="Grid view" title="Grid">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+              <button data-layout="list" type="button" aria-label="List view" title="List">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.6" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="15" width="18" height="5" rx="1.6" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+              <button data-layout="compact" type="button" aria-label="Compact view" title="Compact">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="selection-bar" id="selection-bar" hidden>
+          <span id="selection-count">0 selected</span>
+          <div class="selection-actions">
+            <button data-bulk="favorite" type="button">Favorite</button>
+            <button data-bulk="archive" type="button">Archive</button>
+            <button data-bulk="unarchive" type="button">Unarchive</button>
+            <button data-bulk="add_tags" type="button">Tag…</button>
+            <button data-bulk="refresh" type="button">Refresh</button>
+            <button data-bulk="delete" class="danger" type="button">Delete</button>
+            <button id="selection-clear" class="quiet" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div id="bookmark-list" class="layout-grid"></div>
+
+        <div id="skeletons" class="skeleton-grid" hidden></div>
+        <div id="sentinel" aria-hidden="true"></div>
+
+        <div id="empty" class="empty" hidden>
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <rect x="14" y="8" width="36" height="48" rx="4"
+                stroke="currentColor" stroke-width="2.5"/>
+              <path d="M24 24h16M24 34h11" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 id="empty-title">Nothing here yet</h2>
+          <p id="empty-body">Save a page from Firefox, or add one by hand.</p>
+          <button class="primary-button" id="empty-add" type="button">
+            Add a bookmark
+          </button>
+        </div>
+
+        <div id="end" class="end" hidden>That's everything</div>
+      </main>
+    </div>
+  </div>
+
+  <button class="fab" id="fab" type="button" aria-label="Add bookmark">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Dialogs                                                            -->
+  <!-- ------------------------------------------------------------------ -->
+  <dialog id="edit-dialog" class="sheet">
+    <!-- novalidate: the status line reports problems in the sheet's own
+         voice rather than through a browser tooltip. -->
+    <form method="dialog" id="edit-form" novalidate>
+      <header class="sheet-head">
+        <h2 id="edit-heading">Add bookmark</h2>
+        <!-- type="button": a submit button would run form validation and
+             the required URL field would block closing. -->
+        <button class="icon-button" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="sheet-body">
+        <label class="field">
+          <span>URL</span>
+          <input id="edit-url" type="url" inputmode="url"
+            placeholder="https://example.com/article" required>
+        </label>
+
+        <label class="field">
+          <span>Title</span>
+          <input id="edit-title" type="text"
+            placeholder="Left empty, the server reads it from the page">
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea id="edit-description" rows="3"
+            placeholder="Optional summary"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="edit-notes" rows="2"
+            placeholder="Private notes, only visible here"></textarea>
+        </label>
+
+        <div class="field">
+          <span>Tags</span>
+          <div class="tag-input" id="tag-input">
+            <div class="tag-chips" id="tag-chips"></div>
+            <input id="tag-entry" type="text" placeholder="Add a tag and press Enter"
+              autocomplete="off" list="tag-suggestions">
+          </div>
+          <datalist id="tag-suggestions"></datalist>
+        </div>
+
+        <label class="checkbox">
+          <input id="edit-favorite" type="checkbox">
+          <span>Mark as favorite</span>
+        </label>
+      </div>
+
+      <footer class="sheet-foot">
+        <p class="sheet-status" id="edit-status"></p>
+        <div class="sheet-buttons">
+          <button class="quiet-button" type="button" data-close>Cancel</button>
+          <button class="primary-button" id="edit-save" value="save" type="submit">
+            Save
+          </button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="stats-dialog" class="sheet">
+    <header class="sheet-head">
+      <h2>Statistics</h2>
+      <button class="icon-button" id="stats-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+    <div class="sheet-body" id="stats-body"></div>
+  </dialog>
+
+  <dialog id="transfer-dialog" class="sheet">
+    <header class="sheet-head">
+      <h2>Import &amp; export</h2>
+      <button class="icon-button" id="transfer-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="sheet-body">
+      <section class="transfer-section">
+        <h3>Export</h3>
+        <p>Download everything. The HTML file imports straight back into any
+          browser's bookmark manager.</p>
+        <div class="button-row">
+          <a class="quiet-button" href="/api/export?format=json">JSON</a>
+          <a class="quiet-button" href="/api/export?format=html">HTML</a>
+        </div>
+      </section>
+
+      <section class="transfer-section">
+        <h3>Import</h3>
+        <p>Drop in a browser bookmark export (HTML), a Dogear JSON file, or a
+          plain list of URLs.</p>
+
+        <div class="dropzone" id="dropzone">
+          <input id="import-file" type="file"
+            accept=".html,.htm,.json,.txt,text/html,application/json,text/plain">
+          <span>Choose a file or drop it here</span>
+        </div>
+
+        <label class="checkbox">
+          <input id="import-fetch" type="checkbox" checked>
+          <span>Fetch previews and descriptions after importing</span>
+        </label>
+
+        <p class="sheet-status" id="import-status"></p>
+      </section>
+
+      <section class="transfer-section">
+        <h3>Maintenance</h3>
+        <p>Fill in anything still missing a preview, or find links that have
+          gone dead.</p>
+        <div class="button-row">
+          <button class="quiet-button" id="run-enrich" type="button">
+            Rebuild previews
+          </button>
+          <button class="quiet-button" id="run-check" type="button">
+            Check for dead links
+          </button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="appearance-dialog" class="sheet">
+    <header class="sheet-head">
+      <h2>Appearance</h2>
+      <button class="icon-button" id="appearance-close" type="button"
+        aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="sheet-body">
+      <section class="transfer-section">
+        <h3>Theme</h3>
+        <p>Saved on the server, so every device you open the library from
+          looks the same.</p>
+        <div class="option-row" id="theme-options">
+          <button data-theme-choice="auto" type="button">Follow system</button>
+          <button data-theme-choice="light" type="button">Light</button>
+          <button data-theme-choice="dark" type="button">Dark</button>
+        </div>
+      </section>
+
+      <section class="transfer-section">
+        <h3>Accent colour</h3>
+        <p>Used for links, tags and highlights.</p>
+        <div class="swatches" id="scheme-options">
+          <button data-scheme-choice="amber" type="button" title="Amber">
+            <span></span>amber
+          </button>
+          <button data-scheme-choice="green" type="button" title="Green">
+            <span></span>green
+          </button>
+          <button data-scheme-choice="cyan" type="button" title="Cyan">
+            <span></span>cyan
+          </button>
+          <button data-scheme-choice="violet" type="button" title="Violet">
+            <span></span>violet
+          </button>
+          <button data-scheme-choice="rose" type="button" title="Rose">
+            <span></span>rose
+          </button>
+          <button data-scheme-choice="mono" type="button" title="Mono">
+            <span></span>mono
+          </button>
+        </div>
+      </section>
+
+      <section class="transfer-section">
+        <h3>Default layout</h3>
+        <p>Which view the library opens in.</p>
+        <div class="option-row" id="layout-options">
+          <button data-layout-choice="list" type="button">Rows</button>
+          <button data-layout-choice="grid" type="button">Grid</button>
+          <button data-layout-choice="compact" type="button">Compact</button>
+        </div>
+        <p class="sheet-status" id="appearance-status"></p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="tags-dialog" class="sheet">
+    <header class="sheet-head">
+      <h2>Manage tags</h2>
+      <button class="icon-button" id="tags-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+    <div class="sheet-body" id="tags-body"></div>
+  </dialog>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Card template                                                      -->
+  <!-- ------------------------------------------------------------------ -->
+  <template id="card-template">
+    <article class="card">
+      <label class="card-select">
+        <input type="checkbox" aria-label="Select bookmark">
+        <span aria-hidden="true"></span>
+      </label>
+
+      <span class="card-index" aria-hidden="true"></span>
+
+      <a class="card-thumb" target="_blank" rel="noopener noreferrer">
+        <img class="preview" alt="" loading="lazy" decoding="async">
+        <span class="thumb-fallback" aria-hidden="true"></span>
+      </a>
+
+      <div class="card-body">
+        <a class="card-title" target="_blank" rel="noopener noreferrer"></a>
+        <a class="card-url" target="_blank" rel="noopener noreferrer"></a>
+        <p class="card-description"></p>
+        <div class="card-tags"></div>
+      </div>
+
+      <div class="card-side">
+        <div class="card-meta">
+          <img class="favicon" alt="" loading="lazy" decoding="async"
+            width="14" height="14">
+          <span class="site-name"></span>
+          <span class="dot" aria-hidden="true">·</span>
+          <time class="time"></time>
+          <span class="reading-time" hidden></span>
+          <span class="card-source" hidden></span>
+        </div>
+
+        <!-- Outside .card-meta on purpose: that box clips its overflow, so
+             anything last in it gets sliced in half on a narrow card. -->
+        <span class="broken-flag" hidden title="This link did not respond">
+          dead
+        </span>
+
+        <div class="action-buttons">
+          <button class="action favorite-toggle" type="button"
+            aria-label="Toggle favorite" title="Favorite">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 4 2.4 5.1 5.6.8-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.6-.8L12 4Z"
+                stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="action edit" type="button" aria-label="Edit" title="Edit">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"
+                stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="action archive" type="button"
+            aria-label="Archive" title="Archive">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16v3H4zM6 10h12v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-9Z"
+                stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="action delete" type="button"
+            aria-label="Delete" title="Delete">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"
+                stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
