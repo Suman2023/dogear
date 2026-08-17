@@ -156,15 +156,13 @@ public support email empty and fill in a support site instead.
 https://github.com/Suman2023/dogear/issues
 ```
 
-Point this at a project page once you have one. If you put the code on
-GitHub, its issues page is the usual choice, since it gives users a place
-to report problems without you needing a mailbox.
+The repository issues page: it gives users somewhere to report problems
+without you needing a public mailbox.
 
 ### License
 
-**Mozilla Public License 2.0** is a good fit and is offered in the
-dropdown. MIT and Apache 2.0 are also fine — pick one and add the matching
-`LICENSE` file to the repo.
+Select **Mozilla Public License 2.0** from the dropdown — that is what
+the `LICENSE` file in the repository root already contains.
 
 ### Privacy policy — required
 
@@ -246,7 +244,7 @@ DATA HANDLING
 No analytics, no telemetry, no remote code, no eval, no third-party endpoints. The only network destination is the server address the user enters. Source is unminified and unbundled, so no source code submission should be needed.
 ```
 
-Adjust the repository URL before pasting.
+The repository URL above is already correct — paste as is.
 
 ---
 

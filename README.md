@@ -261,5 +261,10 @@ that handles authentication. Don't expose port 8000 to the internet.
 
 ## Licence
 
-Choose one and add a `LICENSE` file — MPL-2.0 fits a Firefox extension
-well. `PRIVACY.md` is the privacy policy AMO requires.
+[Mozilla Public License 2.0](LICENSE) — the same licence Firefox itself
+uses. Use it, modify it, ship it inside something larger; changes to the
+files themselves stay under the MPL.
+
+[`PRIVACY.md`](PRIVACY.md) is the privacy policy, reproduced on the
+add-on's listing page. Nothing here collects or transmits anything to
+anyone but the server you run.
