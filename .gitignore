@@ -6,6 +6,10 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
+# Secrets
+.env
+server/.env
+
 # Your bookmarks: the database and every cached preview image. Never
 # commit these — they are personal data, and they grow without bound.
 server/data/
