@@ -120,9 +120,15 @@ WHAT IT DOES
 
 YOU NEED YOUR OWN SERVER
 
-Dogear is the browser half of a two-part tool. The other half is a small open source server you run yourself — on a spare machine, a home server, or a Raspberry Pi. It stores your bookmarks in a single SQLite file, downloads and keeps its own copy of every preview image so links never go blank, and gives you a fast web library you can open from your phone.
+Dogear is the browser half of a two-part tool. It speaks a small, open HTTP protocol, documented in full at:
 
-Setup instructions are in the project repository. Once the server is running, enter its address in this extension's settings.
+https://github.com/Suman2023/dogear/blob/main/API.md
+
+Any server that implements it works. The same repository also has a ready-to-run reference server — a lightweight open source option you can set up on a spare machine, a home server, or a Raspberry Pi in a few minutes, storing bookmarks in a single SQLite file and keeping its own copy of every preview image so links never go blank:
+
+https://github.com/Suman2023/dogear
+
+Use that one, or point this extension at a server you write yourself against the protocol above — either way, once it's running, enter its address and, if it requires one, an access key in this extension's settings.
 
 PRIVACY
 
@@ -174,7 +180,7 @@ Dogear does not collect, transmit or store any personal information for the deve
 
 The extension communicates with exactly one server: the address you enter in its settings. That server is one you run and control. When you save a page, the extension sends that page's URL, title, description, preview image address and any tags or notes you typed to your own server, and nothing else.
 
-The extension stores your server address and preferences locally in Firefox using the storage API. No analytics, telemetry, tracking or error reporting is included. No data is sent to the developer or to any third party. The extension requires no account.
+The extension stores your server address, access key and preferences locally in Firefox using the storage API. The access key is sent as a request header to your own server, to prove requests come from you, and nowhere else. No analytics, telemetry, tracking or error reporting is included. No data is sent to the developer or to any third party. The extension requires no account.
 
 The extension reads the content of a page only at the moment you ask it to save that page, and only to read the metadata the page already publishes for link previews.
 ```
@@ -216,7 +222,7 @@ reviewer who cannot test the extension will reject it. Paste this:
 Thanks for reviewing.
 
 WHAT THIS EXTENSION DOES
-Dogear saves the current page to a self-hosted bookmark server that the user runs themselves. It is the client half of an open source project; the server half is a small Python application in the same repository.
+Dogear saves the current page to a self-hosted bookmark server that the user runs themselves. The extension is a generic HTTP client for a small, documented protocol (API.md in the repository) — it has no dependency on any particular server implementation. For convenience there is also a reference server, a small Python application in the same repository, which is what these notes use for testing below.
 
 HOW TO TEST IT WITHOUT RUNNING THE SERVER
 The extension can be exercised without any server:
@@ -229,10 +235,10 @@ The server is a single Python process with no external services:
     git clone https://github.com/Suman2023/dogear.git
     cd <repo>
     ./scripts/dev.sh
-It listens on http://127.0.0.1:8000 and needs no configuration, no account and no API key. Enter that address in the extension's settings, click "Save and connect", grant the host permission when Firefox asks, then click the toolbar button on any page.
+It listens on http://127.0.0.1:8000 and needs no account. On first run it generates a random access key and writes it to server/data/.api_key — read it with `cat server/data/.api_key`. Enter the server address and that key in the extension's settings, click "Save and connect", grant the host permission when Firefox asks, then click the toolbar button on any page.
 
 ABOUT THE PERMISSIONS
-- storage: saves the user's server address and preferences.
+- storage: saves the user's server address, access key and preferences.
 - activeTab + scripting: reads the current page's <meta> tags (og:title, og:image, description) so the saved bookmark has a title and preview. Injection happens only in response to the user clicking the toolbar button or a context menu item. The injected function is collectMetadata() at the top of background.js; it reads metadata and the current text selection, and sends nothing anywhere by itself.
 - tabs: needed to read the active tab's URL so the toolbar icon can show whether the page is already saved.
 - bookmarks: powers the two optional sync features — mirroring newly starred Firefox bookmarks to the user's server, and the "Push all bookmarks" button on the settings page. Both are user-controlled and off unless enabled.
@@ -241,7 +247,7 @@ ABOUT THE PERMISSIONS
 - optional_host_permissions "*://*/*": requested at runtime, never at install. The user is prompted only for the origin of the server address they typed, e.g. http://192.168.1.20:8000/*. The extension never requests access to all sites in practice; the broad pattern exists only because the server address is not known ahead of time.
 
 DATA HANDLING
-No analytics, no telemetry, no remote code, no eval, no third-party endpoints. The only network destination is the server address the user enters. Source is unminified and unbundled, so no source code submission should be needed.
+No analytics, no telemetry, no remote code, no eval, no third-party endpoints. The only network destination is the server address the user enters, and the only credential involved is an access key the user pastes in from their own server — sent as a request header to that same server, never anywhere else. Source is unminified and unbundled, so no source code submission should be needed.
 ```
 
 The repository URL above is already correct — paste as is.

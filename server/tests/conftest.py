@@ -44,4 +44,8 @@ def client(tmp_path, monkeypatch):
     from app.main import app
 
     with TestClient(app) as test_client:
+        # Every route but the public shell now requires the shared key —
+        # tests act as an already-authenticated caller by default.
+        test_client.headers["Authorization"] = f"Bearer {config.API_KEY}"
+
         yield test_client

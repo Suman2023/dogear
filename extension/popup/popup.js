@@ -55,6 +55,24 @@ function hostOf(url) {
   }
 }
 
+/* <img src> can't carry an Authorization header, and the server's cached
+ * previews live behind one — so a locally-cached image is fetched by hand
+ * and handed to the <img> as a blob URL instead. */
+async function loadAuthedImage(imgEl, absoluteUrl, apiKey) {
+  try {
+    const response = await fetch(absoluteUrl, {
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    });
+
+    if (!response.ok) return;
+
+    imgEl.src = URL.createObjectURL(await response.blob());
+    imgEl.hidden = false;
+  } catch {
+    /* leave the thumbnail hidden */
+  }
+}
+
 function renderTags() {
   el.tagChips.innerHTML = "";
 
@@ -245,12 +263,17 @@ async function start() {
     showSavedState(savedResult.value);
 
     if (savedResult.value.preview_url) {
-      const absolute = savedResult.value.preview_url.startsWith("/")
+      const local = savedResult.value.preview_url.startsWith("/");
+      const absolute = local
         ? `${settings.serverUrl}${savedResult.value.preview_url}`
         : savedResult.value.preview_url;
 
-      el.thumbImage.src = absolute;
-      el.thumbImage.hidden = false;
+      if (local) {
+        loadAuthedImage(el.thumbImage, absolute, settings.apiKey);
+      } else {
+        el.thumbImage.src = absolute;
+        el.thumbImage.hidden = false;
+      }
     }
   } else if (savedResult.status === "rejected") {
     const error = savedResult.reason;

@@ -2,15 +2,18 @@
 
 import asyncio
 import json
+import logging
+import os
 import random
 from contextlib import asynccontextmanager
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Response
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-from . import config, enrich, transfer
+from . import auth, config, enrich, transfer
 from .db import (
     FTS_AVAILABLE,
     add_tags,
@@ -45,11 +48,21 @@ from .urls import domain_of, is_http_url, normalise, valid_image_ref
 
 VERSION = "3.0.0"
 
+log = logging.getLogger("dogear")
+
 
 @asynccontextmanager
 async def lifespan(_):
     init_db()
     config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not os.environ.get("BOOKMARKS_API_KEY"):
+        log.warning(
+            "No BOOKMARKS_API_KEY set — using the key stored in %s. "
+            "Read it with: cat %s",
+            config.DATA_DIR / ".api_key",
+            config.DATA_DIR / ".api_key",
+        )
 
     yield
 
@@ -75,6 +88,76 @@ config.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=config.STATIC_DIR), name="static")
 app.mount("/media", StaticFiles(directory=config.MEDIA_DIR), name="media")
+
+
+# --------------------------------------------------------------------------
+# Auth
+# --------------------------------------------------------------------------
+#
+# The app shell (/, /static/*) is public — it is inert without data — but
+# every bookmark, image and API response requires the shared key, whether
+# presented directly (the extension) or as the session cookie the web UI
+# gets from /api/auth/login.
+
+PUBLIC_PATHS = {"/", "/health", "/manifest.webmanifest", "/sw.js"}
+
+
+@app.middleware("http")
+async def require_auth(request: Request, call_next):
+    path = request.url.path
+    public = (
+        path in PUBLIC_PATHS
+        or path.startswith("/static/")
+        or path in {"/api/auth/login", "/api/auth/logout", "/api/auth/status"}
+    )
+
+    if not public and (path.startswith("/api/") or path.startswith("/media/")):
+        if not auth.is_authenticated(request):
+            return JSONResponse({"detail": "Unauthorized."}, status_code=401)
+
+    return await call_next(request)
+
+
+class LoginRequest(BaseModel):
+    api_key: str
+
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest, request: Request, response: Response):
+    if not auth.verify_api_key(payload.api_key):
+        raise HTTPException(status_code=401, detail="That key isn't right.")
+
+    # Cloudflare Tunnel terminates TLS at the edge, so the request Starlette
+    # sees is always plain http — these headers are the only way to tell a
+    # tunnelled HTTPS visitor from a real LAN one.
+    is_https = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto") == "https"
+        or '"scheme":"https"' in request.headers.get("cf-visitor", "")
+    )
+
+    response.set_cookie(
+        auth.COOKIE_NAME,
+        auth.issue_session_token(),
+        max_age=config.SESSION_MAX_AGE,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+    )
+
+    return {"ok": True}
+
+
+@app.post("/api/auth/logout")
+def logout(response: Response):
+    response.delete_cookie(auth.COOKIE_NAME)
+
+    return {"ok": True}
+
+
+@app.get("/api/auth/status")
+def auth_status(request: Request):
+    return {"authenticated": auth.is_authenticated(request)}
 
 
 # --------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 """Runtime configuration, all overridable through environment variables."""
 
 import os
+import secrets
 from pathlib import Path
 
 
@@ -27,6 +28,42 @@ DATA_DIR = Path(
 DB_PATH = DATA_DIR / "bookmarks.db"
 MEDIA_DIR = DATA_DIR / "media"
 STATIC_DIR = BASE_DIR / "static"
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _load_or_create_secret(env_name, filename):
+    """An env var always wins; otherwise a secret is generated once and
+    kept in the data directory, so a fresh install is locked down without
+    any setup and every restart keeps working with the same key."""
+
+    value = os.environ.get(env_name)
+
+    if value:
+        return value.strip()
+
+    path = DATA_DIR / filename
+
+    if path.exists():
+        return path.read_text().strip()
+
+    value = secrets.token_urlsafe(32)
+    path.write_text(value)
+    path.chmod(0o600)
+
+    return value
+
+
+# The one secret that stands in for a login: required on every API request,
+# either directly (the extension) or exchanged for a session cookie (the
+# web UI).
+API_KEY = _load_or_create_secret("BOOKMARKS_API_KEY", ".api_key")
+
+# Signs the web UI's session cookie. Separate from API_KEY so rotating one
+# doesn't force the other to change.
+SESSION_SECRET = _load_or_create_secret("BOOKMARKS_SESSION_SECRET", ".session_secret")
+
+SESSION_MAX_AGE = _int("BOOKMARKS_SESSION_DAYS", 90) * 86400
 
 # A believable desktop user agent: a surprising number of sites serve empty
 # Open Graph tags (or a challenge page) to obvious bots, which is one of the

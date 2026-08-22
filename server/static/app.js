@@ -25,6 +25,11 @@ const el = {
   selectionBar: $("#selection-bar"),
   selectionCount: $("#selection-count"),
   template: $("#card-template"),
+  authGate: $("#auth-gate"),
+  authForm: $("#auth-form"),
+  authKey: $("#auth-key"),
+  authStatus: $("#auth-status"),
+  logoutButton: $("#logout-button"),
 };
 
 const VIEW_TITLES = {
@@ -64,6 +69,11 @@ async function api(path, options = {}) {
     headers: options.body ? { "Content-Type": "application/json" } : {},
     ...options,
   });
+
+  if (response.status === 401) {
+    showAuthGate("Session expired — enter your key to continue.");
+    throw new Error("Locked.");
+  }
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -1466,13 +1476,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-new IntersectionObserver(
-  (entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) loadPage();
-  },
-  { rootMargin: "800px 0px" }
-).observe(el.sentinel);
-
 /* ------------------------------------------------------------------ */
 /* Start                                                              */
 /* ------------------------------------------------------------------ */
@@ -1506,14 +1509,82 @@ for (const button of $$(".nav-item")) {
   button.classList.toggle("is-active", button.dataset.view === state.view);
 }
 
-reload();
-refreshSidebar();
-refreshCounts();
+/* ------------------------------------------------------------------ */
+/* Access gate                                                        */
+/* ------------------------------------------------------------------ */
+/* Everything above only touches localStorage, so it runs before we know
+ * whether the visitor is who they say they are. Everything that reads or
+ * writes bookmarks waits behind boot(), which only runs once the server
+ * has accepted a key — either from an existing session cookie or one
+ * typed into the gate below. */
 
-// Local settings are already applied above, so this only corrects them if
-// another device changed the shared preferences.
-loadAppearance();
+function boot() {
+  new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) loadPage();
+    },
+    { rootMargin: "800px 0px" }
+  ).observe(el.sentinel);
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  reload();
+  refreshSidebar();
+  refreshCounts();
+
+  // Local settings are already applied above, so this only corrects them if
+  // another device changed the shared preferences.
+  loadAppearance();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
 }
+
+function showAuthGate(message = "") {
+  el.authGate.hidden = false;
+  el.authKey.value = "";
+  el.authStatus.textContent = message;
+  requestAnimationFrame(() => el.authKey.focus());
+}
+
+function hideAuthGate() {
+  el.authGate.hidden = true;
+}
+
+el.authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  el.authStatus.textContent = "";
+
+  let response;
+
+  try {
+    response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ api_key: el.authKey.value.trim() }),
+    });
+  } catch {
+    el.authStatus.textContent = "Could not reach the server.";
+    return;
+  }
+
+  if (!response.ok) {
+    el.authStatus.textContent = "That key wasn't right.";
+    return;
+  }
+
+  hideAuthGate();
+  boot();
+});
+
+el.logoutButton.addEventListener("click", async () => {
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } finally {
+    location.reload();
+  }
+});
+
+fetch("/api/auth/status")
+  .then((response) => response.json())
+  .then((data) => (data.authenticated ? boot() : showAuthGate()))
+  .catch(() => showAuthGate("Could not reach the server."));

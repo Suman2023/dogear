@@ -34,6 +34,17 @@
           Firefox will ask permission to talk to it.
         </p>
 
+        <label class="field">
+          <span>Access key</span>
+          <input id="api-key" type="password" autocomplete="off"
+            spellcheck="false" placeholder="Paste your Dogear key">
+        </label>
+
+        <p class="hint">
+          Sent as a bearer token on every request. Leave it empty if your
+          server doesn't require one.
+        </p>
+
         <div class="row">
           <button class="primary" type="submit">Save and connect</button>
           <button class="quiet" id="test" type="button">Test connection</button>

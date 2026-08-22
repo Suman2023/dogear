@@ -100,6 +100,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           Import &amp; export
         </button>
+        <button class="ghost-button" id="logout-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Log out
+        </button>
       </div>
     </aside>
 
@@ -539,6 +543,28 @@
   </template>
 
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Access gate                                                        -->
+  <!-- ------------------------------------------------------------------ -->
+  <div class="auth-gate" id="auth-gate" hidden>
+    <form class="auth-card" id="auth-form">
+      <div class="brand">
+        <img class="brand-mark" src="/static/icon.svg" alt="" width="26" height="26">
+        <span class="brand-name">dogear</span>
+      </div>
+
+      <label class="field">
+        <span>Access key</span>
+        <input id="auth-key" type="password" autocomplete="current-password"
+          placeholder="Paste your Dogear key" required>
+      </label>
+
+      <p class="sheet-status" id="auth-status"></p>
+
+      <button class="primary-button" type="submit">Unlock</button>
+    </form>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

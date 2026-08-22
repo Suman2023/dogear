@@ -90,6 +90,12 @@ permission to talk to that address.
 out ready to paste, the reviewer notes, the Android compatibility steps,
 and the screenshot list.
 
+### Using a different server
+
+The extension doesn't know or care that `server/` exists — it only
+speaks the HTTP contract in [`API.md`](API.md). Point it at any server
+that implements those endpoints and it works the same way.
+
 ```bash
 ./scripts/package-extension.sh   # builds dist/dogear-<version>.zip and lints it
 ```
@@ -243,6 +249,8 @@ the systemd unit if you need to:
 | Variable | Default | Meaning |
 |---|---|---|
 | `BOOKMARKS_DATA_DIR` | `server/data` | Where the database and images live |
+| `BOOKMARKS_API_KEY` | auto-generated | The shared key; see "A note on access" |
+| `BOOKMARKS_SESSION_DAYS` | `90` | How long a web login stays signed in |
 | `BOOKMARKS_FETCH_TIMEOUT` | `15` | Seconds to wait for a page |
 | `BOOKMARKS_ENRICH_CONCURRENCY` | `4` | Pages fetched at once |
 | `BOOKMARKS_MAX_IMAGE_BYTES` | `8000000` | Largest preview to cache |
@@ -252,10 +260,30 @@ the systemd unit if you need to:
 
 ## A note on access
 
-Dogear has no login. It is built to sit on your own network, and anyone
-who can reach the port can read and change your bookmarks. Keep it on your
-LAN, or put it behind a VPN such as Tailscale, or behind a reverse proxy
-that handles authentication. Don't expose port 8000 to the internet.
+Dogear is protected by a single shared key, `BOOKMARKS_API_KEY`. If you
+don't set one, the server generates a random one on first run and keeps it
+in `server/data/.api_key` — read it with `cat server/data/.api_key`.
+
+- **The web library** exchanges the key for a session cookie at a login
+  screen the first time you open it, and stays signed in from then on.
+- **The extension** needs the key pasted into its settings, next to the
+  server address.
+- **A bookmarklet or share-sheet shortcut** that can't set a header can
+  instead append `?api_key=...` to the request URL — e.g.
+  `https://your-server/api/bookmarks?api_key=...` for a POST body it
+  can't otherwise sign. This is weaker than the other two: the key ends
+  up in browser history and in the server's access log, so only use it
+  where a header genuinely isn't an option, and rotate the key if such a
+  URL ever leaks.
+
+Rotate it at any time by deleting `server/data/.api_key` (and
+`.session_secret`, to sign everyone out) and restarting the service, or by
+setting `BOOKMARKS_API_KEY` yourself in the systemd unit.
+
+This is still a single shared secret, not a full account system — treat it
+like a password. It's what makes it reasonable to expose Dogear through a
+tunnel (Cloudflare Tunnel, Tailscale Funnel) or a reverse proxy; for
+anything more sensitive, put it behind a VPN such as Tailscale instead.
 
 ---
 

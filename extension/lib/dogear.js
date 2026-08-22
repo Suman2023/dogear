@@ -9,6 +9,7 @@ globalThis.Dogear = (() => {
 
   const DEFAULTS = {
     serverUrl: "",
+    apiKey: "",
     defaultTags: "",
     autoSync: true,
     syncDeletes: false,
@@ -52,7 +53,7 @@ globalThis.Dogear = (() => {
 
   /* Any request to the configured server. Throws with a readable message. */
   async function request(path, options = {}) {
-    const { serverUrl } = await getSettings();
+    const { serverUrl, apiKey } = await getSettings();
 
     if (!serverUrl) {
       const error = new Error("No server configured yet.");
@@ -60,15 +61,16 @@ globalThis.Dogear = (() => {
       throw error;
     }
 
+    const headers = {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+      ...options.headers,
+    };
+
     let response;
 
     try {
-      response = await fetch(`${serverUrl}${path}`, {
-        ...options,
-        headers: options.body
-          ? { "Content-Type": "application/json", ...options.headers }
-          : options.headers,
-      });
+      response = await fetch(`${serverUrl}${path}`, { ...options, headers });
     } catch (cause) {
       // A blocked fetch and a dead server look identical from here, so ask
       // Firefox which it was. Telling someone to check their server when
@@ -95,6 +97,17 @@ globalThis.Dogear = (() => {
 
       console.warn("Dogear: request to", serverUrl + path, "failed —", cause);
 
+      throw error;
+    }
+
+    if (response.status === 401) {
+      const error = new Error(
+        apiKey
+          ? "Dogear rejected this key. Check it in settings."
+          : "This server needs an access key. Add it in settings."
+      );
+      error.code = "unauthorized";
+      error.status = 401;
       throw error;
     }
 

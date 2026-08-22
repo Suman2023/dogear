@@ -1109,6 +1109,35 @@ main {
 .tag-row button:hover { border-color: var(--danger); color: var(--danger); }
 
 /* ==========================================================================
+   Access gate
+   ========================================================================== */
+
+.auth-gate {
+  position: fixed; inset: 0;
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: var(--bg);
+}
+
+.auth-card {
+  width: min(320px, 100%);
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line-2);
+  font-family: var(--mono);
+}
+
+.auth-card .brand { justify-content: center; margin-bottom: 4px; }
+.auth-card .brand-name { font-size: 15px; }
+
+.auth-card .field input { width: 100%; }
+
+.auth-card .primary-button { justify-content: center; width: 100%; }
+
+.auth-card .sheet-status:empty { display: none; }
+
+/* ==========================================================================
    Toasts
    ========================================================================== */
 

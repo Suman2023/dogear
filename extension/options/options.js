@@ -4,6 +4,7 @@ const { api } = Dogear;
 
 const form = document.getElementById("server-form");
 const serverInput = document.getElementById("server-url");
+const apiKeyInput = document.getElementById("api-key");
 const serverStatus = document.getElementById("server-status");
 const testButton = document.getElementById("test");
 const defaultTags = document.getElementById("default-tags");
@@ -94,6 +95,7 @@ async function load() {
   const settings = await Dogear.getSettings();
 
   serverInput.value = settings.serverUrl;
+  apiKeyInput.value = settings.apiKey;
   defaultTags.value = settings.defaultTags;
   closeAfterSave.checked = settings.closeAfterSave;
   autoSync.checked = settings.autoSync;
@@ -170,11 +172,15 @@ form.addEventListener("submit", async (event) => {
 
   try {
     await ensurePermission(serverUrl);
-    await Dogear.setSettings({ serverUrl });
+    await Dogear.setSettings({ serverUrl, apiKey: apiKeyInput.value.trim() });
 
     serverInput.value = serverUrl;
 
     const health = await Dogear.health();
+
+    // health is public, so this is the call that actually proves the key
+    // is right — a wrong or missing one throws before reaching setStatus.
+    await Dogear.tags();
 
     setStatus(
       serverStatus,

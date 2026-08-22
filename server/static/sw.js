@@ -5,7 +5,7 @@
  * bookmark list would be worse than an honest error.
  */
 
-const SHELL_CACHE = "dogear-shell-v3";
+const SHELL_CACHE = "dogear-shell-v4";
 const MEDIA_CACHE = "dogear-media-v1";
 
 const SHELL = [
@@ -75,8 +75,11 @@ self.addEventListener("fetch", (event) => {
   }
 
   // App shell: network first so updates land, cache as the fallback.
+  // `cache: "reload"` bypasses the browser's own HTTP cache — otherwise a
+  // heuristically-fresh app.js can keep being served straight from disk,
+  // "network first" or not, and an update like this one never arrives.
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "reload" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
